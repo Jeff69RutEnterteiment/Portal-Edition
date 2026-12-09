@@ -761,6 +761,101 @@ addTurret(OX4+5.8,6.5,-24.5,-Math.PI/2);
 const s4Sign=new T.Mesh(new T.PlaneGeometry(6,1.1),new T.MeshBasicMaterial({color:0x17212b}));
 s4Sign.position.set(OX4,4,9.94);s4Sign.rotation.y=Math.PI;STORY4G.add(s4Sign);
 
+/* ---------- chamber 04 detail pass: industrial test facility ---------- */
+const s4Steel=new T.MeshStandardMaterial({color:0x303b47,metalness:0.78,roughness:0.34});
+const s4LightMetal=new T.MeshStandardMaterial({color:0x9caab5,metalness:0.72,roughness:0.28});
+const s4PanelMat=new T.MeshStandardMaterial({color:0x202a34,metalness:0.45,roughness:0.48});
+const s4Amber=new T.MeshBasicMaterial({color:0xffa52f});
+const s4Blue=new T.MeshBasicMaterial({color:0x36bfff});
+const s4White=new T.MeshBasicMaterial({color:0xd9e7ef});
+const s4Black=new T.MeshBasicMaterial({color:0x111820});
+function s4cyl(rt,rb,h,mat,x,y,z,rx,ry,rz){
+  const m=new T.Mesh(new T.CylinderGeometry(rt,rb,h,16),mat);
+  m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);STORY4G.add(m);return m;
+}
+function s4detailBox(w,h,d,mat,x,y,z,ry){
+  const m=s4bar(w,h,d,mat,x,y,z);if(ry)m.rotation.y=ry;return m;
+}
+/* Floor: segmented maintenance plates, guide rails and warning marks. */
+for(let z=-27;z<=7;z+=3){
+  s4detailBox(15.45,0.025,0.035,s4Steel,OX4,0.025,z);
+}
+for(let x=-6;x<=6;x+=3){
+  s4detailBox(0.035,0.026,35.5,s4Steel,OX4+x,0.027,-10.5);
+}
+for(let z=-29;z<=8;z+=6){
+  s4detailBox(0.34,0.035,1.35,s4Amber,OX4-7.35,0.045,z);
+  s4detailBox(0.34,0.035,1.35,s4Amber,OX4+7.35,0.045,z);
+}
+/* Wall ribs, access plates, vents and service conduits on both sides. */
+for(let side of [-1,1]){
+  const x=OX4+side*7.42;
+  for(let z=-27;z<=7;z+=5.5){
+    s4detailBox(0.12,7.35,0.18,s4Steel,x,3.55,z);
+    s4detailBox(0.08,0.18,0.48,s4LightMetal,x-side*0.08,6.65,z);
+  }
+  for(let z of [-3,-14,-25]){
+    s4detailBox(0.12,2.1,2.8,s4PanelMat,x-side*0.08,4.0,z);
+    s4detailBox(0.07,0.08,2.45,s4Blue,x-side*0.16,4.85,z);
+    s4detailBox(0.07,0.08,2.45,s4Steel,x-side*0.16,3.05,z);
+    for(let n=0;n<7;n++) s4detailBox(0.05,0.08,0.22,s4LightMetal,x-side*0.16,3.55+n*0.13,z-0.8);
+  }
+  s4cyl(0.12,0.12,34,s4Steel,x-side*0.28,7.35,-10,Math.PI/2,0,0);
+  s4cyl(0.055,0.055,34,s4Amber,x-side*0.28,7.08,-10,Math.PI/2,0,0);
+}
+/* Ceiling trusses, light housings and recessed service bays. */
+for(let z of [-2,-10,-18,-26]){
+  s4detailBox(15.3,0.18,0.22,s4Steel,OX4,8.0,z);
+  s4detailBox(0.18,0.42,0.18,s4LightMetal,OX4-6.8,7.65,z);
+  s4detailBox(0.18,0.42,0.18,s4LightMetal,OX4+6.8,7.65,z);
+}
+for(let z of [-4,-14,-24]){
+  s4detailBox(4.4,0.12,1.45,s4PanelMat,OX4,7.72,z);
+  s4detailBox(3.4,0.035,0.9,s4White,OX4,7.63,z);
+  s4detailBox(0.12,0.12,1.5,s4Amber,OX4-2.3,7.62,z);
+  s4detailBox(0.12,0.12,1.5,s4Amber,OX4+2.3,7.62,z);
+}
+/* Detailed laser emitters: armored housings, lenses and floor warning plates. */
+s4Panels.forEach(function(q,i){
+  for(let side of [-1,1]){
+    s4detailBox(0.92,0.72,0.82,s4Steel,OX4+side*5,2.1,q.z);
+    s4detailBox(0.56,0.42,0.12,s4PanelMat,OX4+side*5,2.1,q.z-side*0.43);
+    s4cyl(0.17,0.17,0.18,s4Red,OX4+side*5,2.1,q.z-side*0.52,Math.PI/2,0,0);
+    s4detailBox(0.85,0.045,1.15,s4Amber,OX4+side*5,0.035,q.z);
+  }
+  s4detailBox(2.2,0.08,1.5,s4PanelMat,OX4,0.045,q.z+4);
+  s4detailBox(1.45,0.045,0.95,i===0?s4Blue:s4Amber,OX4,0.11,q.z+4);
+  for(let n=-2;n<=2;n++) s4detailBox(0.09,0.04,0.16,s4White,OX4+n*0.35,0.14,q.z+4);
+});
+/* Button kiosks with status lamps and side labels. */
+[-2,-14].forEach(function(z,i){
+  s4detailBox(1.45,1.5,0.62,s4Steel,OX4-3.1,0.82,z+4);
+  s4detailBox(1.12,0.82,0.12,s4PanelMat,OX4-3.1,1.02,z+3.67);
+  s4detailBox(0.7,0.09,0.06,i===0?s4Blue:s4Amber,OX4-3.1,1.45,z+3.59);
+  for(let n=0;n<3;n++) s4cyl(0.055,0.055,0.06,n===0?s4Blue:s4Amber,OX4-3.42+n*0.32,0.58,z+3.58,Math.PI/2,0,0);
+});
+/* Exit portal frame, floor threshold and overhead warning beacon. */
+s4detailBox(0.42,5.1,0.42,s4Steel,OX4-2.25,2.55,-29.45);
+s4detailBox(0.42,5.1,0.42,s4Steel,OX4+2.25,2.55,-29.45);
+s4detailBox(4.9,0.42,0.42,s4Steel,OX4,5.0,-29.45);
+s4detailBox(3.65,0.08,0.1,s4Blue,OX4,4.68,-29.2);
+s4detailBox(4.1,0.06,1.0,s4Amber,OX4,0.045,-28.9);
+s4detailBox(2.8,0.06,0.16,s4White,OX4,5.38,-29.2);
+/* Turret platform and visible mechanical detailing. */
+s4detailBox(1.9,0.18,1.9,s4Steel,OX4+5.8,5.55,-24.5);
+s4detailBox(1.25,0.08,1.25,s4Amber,OX4+5.8,5.68,-24.5);
+for(let n=0;n<4;n++){
+  const a=n*Math.PI/2;
+  s4cyl(0.075,0.075,0.16,s4LightMetal,OX4+5.8+Math.cos(a)*0.72,5.72,-24.5+Math.sin(a)*0.72,0,0,0);
+}
+/* Corner status columns and hazard chevrons add scale and contrast. */
+for(let side of [-1,1]){
+  s4detailBox(0.42,3.6,0.42,s4PanelMat,OX4+side*6.8,1.8,7.0);
+  s4detailBox(0.5,0.16,0.5,s4Blue,OX4+side*6.8,3.55,7.0);
+  for(let n=0;n<4;n++) s4detailBox(0.5,0.07,0.12,s4Amber,OX4+side*6.8,0.42+n*0.22,6.72);
+}
+
+
 /* ---------- portals ---------- */
 const HW=0.55, HH=0.95, OPEN=1.2;
 const ONE=new T.Vector3(1,1,1);
