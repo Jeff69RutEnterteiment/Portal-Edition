@@ -2130,15 +2130,16 @@ function resumeGame(){
 let progress=0;
 function syncMenu(){
   const idx=Math.min(progress,LEVEL_ORDER.length-1);
-  $('navPlaySub').textContent='Сюжет · Камера '+String(idx+1).padStart(2,'0');
+  $('navPlaySub').textContent='Сюжет · Камера '+String(idx+1).padStart(2,'0')+' / '+String(LEVEL_ORDER.length);
   const box=$('chamberList'); box.textContent='';
   for(let i=0;i<LEVEL_ORDER.length;i++){
-    if(i>=progress||i===idx) continue;
+    const id=LEVEL_ORDER[i];
     const b=document.createElement('button'); b.type='button'; b.className='nav b';
-    const sp=document.createElement('span'); sp.textContent='Камера '+String(i+1).padStart(2,'0');
-    const sm=document.createElement('small'); sm.textContent='Пройти заново';
+    const sp=document.createElement('span'); sp.textContent='Камера '+String(i+1).padStart(2,'0')+' · '+(i<4?['Первый шаг','Перепад','Нагрузка','Переключение'][i]:extraNames[i-4]);
+    const sm=document.createElement('small');
+    sm.textContent=i<progress?'Пройти заново':(i===progress?'Продолжить кампанию':'Открыть камеру');
     b.appendChild(sp); b.appendChild(sm);
-    (function(id){ b.addEventListener('click',function(){ startGame(id); if(IS_TOUCH) touchEnterFullscreen(); }); })(LEVEL_ORDER[i]);
+    (function(levelId){ b.addEventListener('click',function(){ startGame(levelId); if(IS_TOUCH) touchEnterFullscreen(); }); })(id);
     box.appendChild(b);
   }
 }
