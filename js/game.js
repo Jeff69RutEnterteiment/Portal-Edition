@@ -1037,6 +1037,58 @@ function buildExtraChamber(index){
     addBox(x-1.5,0,-27,x+1.5,1.4,-25,steel,false);
     addTurret(x,6.3,-25.6,0);
   }
+  /* Sixteen distinct challenge layouts: each chamber adds its own traversal puzzle. */
+  if(index===0){
+    for(let k=0;k<4;k++) addBox(x-7+(k%2)*9,0.2,-10-k*5,x-4+(k%2)*9,2.2,-8.5-k*5,steel,false);
+    addBox(x-1.1,0,-24,x+1.1,5.6,-22.8,steel,false);
+  }else if(index===1){
+    for(let k=0;k<5;k++){ const side=k%2?-1:1; addBox(x+side*5,0,-8-k*4,x+side*7.5,3.2+(k%2),-6.7-k*4,steel,false); }
+    addBox(x-1.5,2.4,-25,x+1.5,2.8,-22,matMetal,false);
+  }else if(index===2){
+    for(let k=0;k<4;k++) addBox(x-7,0,-9-k*5,x+7,0.65,-8.2-k*5,matMetal,false);
+    addBox(x-0.7,0,-22,x+0.7,6.8,-20.8,steel,false);
+  }else if(index===3){
+    for(let k=0;k<3;k++){ const z=-10-k*8; addBox(x-7,0,z,x-2,5.8,z+1.1,steel,false); addBox(x+2,0,z-3,x+7,5.8,z-1.9,steel,false); }
+    addTurret(x,4.2,-24,0);
+  }else if(index===4){
+    for(let k=0;k<5;k++){ const side=k%2?-1:1; addBox(x+side*5.7,0,-9-k*4.2,x+side*7.2,4.8,-7.8-k*4.2,steel,false); }
+    addTurret(x-6.8,3,-17,Math.PI/2); addTurret(x+6.8,3,-25,-Math.PI/2);
+  }else if(index===5){
+    for(let k=0;k<5;k++) addBox(x-2.2,0.8+k*0.9,-8-k*4,x+2.2,1.15+k*0.9,-6.8-k*4,steel,false);
+    addBox(x-6,0,-25,x-2,4.5,-23.5,matMetal,false); addBox(x+2,0,-29,x+6,5.4,-27.5,matMetal,false);
+  }else if(index===6){
+    addBox(x-7,0,-12,x-1.8,6.8,-10.8,steel,false); addBox(x+1.8,0,-19,x+7,6.8,-17.8,steel,false);
+    addBox(x-7,0,-26,x-1.8,6.8,-24.8,steel,false); addBox(x+1.8,0,-29,x+7,6.8,-27.8,steel,false);
+  }else if(index===7){
+    for(let k=0;k<4;k++){ const z=-9-k*5.5; addBox(x-7,0,z,x-1.2,2.2,z+1,steel,false); addBox(x+1.2,0,z-2.2,x+7,3.4,z-1.2,steel,false); }
+    addTurret(x,5.8,-25,0);
+  }else if(index===8){
+    for(let k=0;k<4;k++){ const a=k*Math.PI/2; const px=x+Math.cos(a)*4.2, pz=-18+Math.sin(a)*4.2; addBox(px-1.1,0,pz-1.1,px+1.1,6.4,pz+1.1,steel,false); }
+    addBox(x-5,0,-27,x+5,1.2,-25.5,matMetal,false);
+  }else if(index===9){
+    for(let k=0;k<6;k++){ const side=k%2?-1:1; addBox(x+side*5,0,-8-k*3.4,x+side*7.6,1.8+(k%3)*1.3,-7-k*3.4,steel,false); }
+    addBox(x-1.2,0,-27,x+1.2,6.5,-25.8,steel,false);
+  }else if(index===10){
+    addBox(x-7,0,-12,x-3,6.8,-10.8,steel,false); addBox(x+3,0,-18,x+7,6.8,-16.8,steel,false);
+    addBox(x-7,0,-24,x-3,6.8,-22.8,steel,false); addBox(x+3,0,-29,x+7,6.8,-27.8,steel,false);
+    addTurret(x,5.5,-21,0);
+  }else if(index===11){
+    for(let k=0;k<5;k++){ const z=-9-k*4; addBox(x-7,0,z,x-2.5,3.6,z+0.8,steel,false); addBox(x+2.5,0,z-1.8,x+7,3.6,z-1,steel,false); }
+    addTurret(x-6.8,4,-25,Math.PI/2); addTurret(x+6.8,4,-12,-Math.PI/2);
+  }else if(index===12){
+    for(let k=0;k<4;k++){ const y=1.2+k*1.35; addBox(x-6+k*3.4,y,-11-k*5,x-3.6+k*3.4,y+0.35,-9.6-k*5,steel,false); }
+    addBox(x-1.1,0,-27,x+1.1,7,-25.8,matMetal,false);
+  }else if(index===13){
+    for(let k=0;k<4;k++){ const z=-9-k*5.4; addBox(x-7,0,z,x-3,5.6,z+1,steel,false); addBox(x+3,0,z-2.5,x+7,5.6,z-1.5,steel,false); }
+    addTurret(x,5.6,-17,0); addTurret(x,5.6,-27,Math.PI);
+  }else if(index===14){
+    for(let k=0;k<5;k++){ const a=k*Math.PI*2/5; const px=x+Math.cos(a)*4.8, pz=-18+Math.sin(a)*4.8; addBox(px-1.0,0,pz-1.0,px+1.0,5.8,pz+1.0,steel,false); }
+    addBox(x-2.2,2.2,-28,x+2.2,2.6,-26.5,matMetal,false); addTurret(x,6.2,-20,0);
+  }else{
+    for(let k=0;k<6;k++){ const side=k%2?-1:1; addBox(x+side*5.6,0,-8-k*3.4,x+side*7.4,5.9,-7-k*3.4,steel,false); }
+    addTurret(x-6.8,5.2,-15,Math.PI/2); addTurret(x+6.8,5.2,-23,-Math.PI/2); addTurret(x,6.3,-28,0);
+    addBox(x-1.2,0,-25,x+1.2,6.8,-23.8,steel,false);
+  }
   /* Pulsing-looking warning beams: jumpable, lethal on contact. */
   const beamZ=[];
   const beamCount=1+(index%3);
@@ -2243,6 +2295,8 @@ function syncMenu(){
   const idx=Math.min(progress,LEVEL_ORDER.length-1);
   $('navPlaySub').textContent='Сюжет · Камера '+String(idx+1).padStart(2,'0')+' / '+String(LEVEL_ORDER.length);
   const box=$('chamberList'); box.textContent='';
+  const campaignBtn=$('navCampaign');
+  if(campaignBtn&&!campaignBtn.dataset.bound){ campaignBtn.dataset.bound='1'; campaignBtn.addEventListener('click',function(){ const opening=box.hidden; box.hidden=!opening; campaignBtn.setAttribute('aria-expanded',opening?'true':'false'); campaignBtn.querySelector('small').textContent=opening?'Выберите камеру · список прокручивается':'Открыть список уровней'; }); }
   for(let i=0;i<LEVEL_ORDER.length;i++){
     const id=LEVEL_ORDER[i];
     const b=document.createElement('button'); b.type='button'; b.className='nav b';
