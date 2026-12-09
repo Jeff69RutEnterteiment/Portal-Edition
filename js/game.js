@@ -1149,7 +1149,7 @@ function fireBomb(){
   if(state!=='play'||!LV.boss||playerBombs.length>=3) return;
   const d=forwardVec(), m=new T.Mesh(new T.SphereGeometry(0.22,14,10),bombMat);
   m.position.set(camera.position.x+d[0]*0.8,camera.position.y+d[1]*0.8,camera.position.z+d[2]*0.8); scene.add(m);
-  playerBombs.push({mesh:m,v:[d[0]*13,d[1]*13+3,d[2]*13],life:2.4});
+  playerBombs.push({mesh:m,v:[d[0]*20,d[1]*20+7.5,d[2]*20],life:2.4});
   hint('Бомба выпущена · максимум три одновременно');
 }
 function bossDamage(amount,source){
