@@ -724,6 +724,42 @@ function updateTurrets(dt){
   }
 }
 
+
+/* ---------- story chamber 04: buttons, laser gates and turret ---------- */
+const OX4=400;
+const STORY4G=new T.Group(); scene.add(STORY4G);
+const s4={};
+s4.left=addBox(OX4-8,-1,-30,OX4-7,8,10,matWhite,true);
+s4.right=addBox(OX4+7,-1,-30,OX4+8,8,10,matWhite,true);
+s4.back=addBox(OX4-8,-1,10,OX4+8,8,11,matWhite,true);
+s4.ceil=addBox(OX4-8,8,-30,OX4+8,9,10,matMetal,false);
+s4.floor=addBox(OX4-8,-1,-30,OX4+8,0,10,matFloor,false);
+s4.farL=addBox(OX4-8,-1,-30,OX4-2,8,-29,matWhite,true);
+s4.farR=addBox(OX4+2,-1,-30,OX4+8,8,-29,matWhite,true);
+s4.farT=addBox(OX4-2,4,-30,OX4+2,8,-29,matWhite,true);
+const s4Trim=new T.MeshBasicMaterial({color:0x4de8b0});
+const s4Red=new T.MeshBasicMaterial({color:0xff3030});
+function s4bar(w,h,d,mat,x,y,z){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);STORY4G.add(m);return m;}
+s4bar(15.8,0.08,0.08,s4Trim,OX4,0.08,8.8);
+s4bar(15.8,0.08,0.08,s4Trim,OX4,0.08,-28.8);
+const s4Panels=[];
+[-6,-18].forEach(function(z,i){
+  s4bar(0.55,3.8,0.55,mDark,OX4-5,1.9,z);
+  s4bar(0.55,3.8,0.55,mDark,OX4+5,1.9,z);
+  const beam=s4bar(9.7,0.12,0.12,s4Red,OX4,2.1,z);
+  const button=s4bar(1.1,0.18,1.1,i===0?mGlowB:mGlowO,OX4,0.1,z+4);
+  s4Panels.push({beam:beam,button:button,z:z,wasNear:false,on:true});
+});
+/* Portal-style ceiling lamps and chamber label */
+[-4,-14,-24].forEach(function(z){s4bar(3.2,0.05,1.1,new T.MeshBasicMaterial({color:0xfff4df}),OX4,7.92,z);});
+const s4Light=new T.PointLight(0xfff1dc,1.0,38);s4Light.position.set(OX4,6.8,-8);scene.add(s4Light);
+const s4Light2=new T.PointLight(0xfff1dc,0.8,30);s4Light2.position.set(OX4,6.8,-23);scene.add(s4Light2);
+const s4Pad=s4bar(2.4,0.08,2.4,mGlowG,OX4,0.06,-27.5);
+const s4TurretBase=s4bar(1.0,0.6,1.0,mDark,OX4+5.8,5.8,-24.5);
+addTurret(OX4+5.8,6.5,-24.5,-Math.PI/2);
+const s4Sign=new T.Mesh(new T.PlaneGeometry(6,1.1),new T.MeshBasicMaterial({color:0x17212b}));
+s4Sign.position.set(OX4,4,9.94);s4Sign.rotation.y=Math.PI;STORY4G.add(s4Sign);
+
 /* ---------- portals ---------- */
 const HW=0.55, HH=0.95, OPEN=1.2;
 const ONE=new T.Vector3(1,1,1);
@@ -807,7 +843,17 @@ LEVELS.story3={id:'story3',spawn:[OX3,0.91,8],b:[OX3-8.04,OX3+8.04,-32.04,10.04,
   tick:function(){
     if(P[2]<-12.6&&P[2]>-26&&P[1]>-0.2&&this.cp[2]>-12){ this.cp=[OX3,0.91,-14.6]; say('АРГО','Контрольная точка. Дальше — плита, дверь и турели. По порядку важности: турели.'); }
   }};
-const LEVEL_ORDER=['story1','story2','story3'];
+LEVELS.story4={id:'story4',spawn:[OX4,0.91,8],b:[OX4-8.04,OX4+8.04,-30.04,10.04,8.04,-0.04],turrets:true,
+  exit:function(){return Math.abs(P[0]-OX4)<1.6&&Math.abs(P[2]+27.5)<1.8&&P[1]<2.2;},
+  tick:function(){
+    for(let i=0;i<s4Panels.length;i++){
+      const q=s4Panels[i],near=Math.abs(P[0]-OX4)<1.5&&Math.abs(P[2]-(q.z+4))<1.5&&P[1]<2.2;
+      if(near&&!q.wasNear){q.on=!q.on;q.beam.visible=q.on;q.button.material=q.on?mGlowO:mGlowG;say('АРГО',q.on?'Лазерный барьер включён. Кнопка работает в обе стороны.':'Барьер отключён. Проход открыт.');}
+      q.wasNear=near;
+      if(q.on&&Math.abs(P[2]-q.z)<0.42&&Math.abs(P[0]-OX4)<4.8&&P[1]<3.8){respawn();hint('Лазер! Вернулись к началу камеры');}
+    }
+  }};
+const LEVEL_ORDER=['story1','story2','story3','story4'];
 let LV=LEVELS.story1;
 const SPAWN=LV.spawn.slice();
 function setLevel(id){ LV=LEVELS[id]||LEVELS.story1; try{ $('tGrab').hidden=!LV.cube; $('hpbar').hidden=!LV.turrets; }catch(e){} SPAWN[0]=LV.spawn[0]; SPAWN[1]=LV.spawn[1]; SPAWN[2]=LV.spawn[2]; LV.cp=LV.spawn.slice(); if(typeof applyLights==='function'&&window.__gfxReady) applyLights(); }
@@ -1884,7 +1930,7 @@ function syncMenu(){
 function complete(){
   const sec=Math.floor(elapsed), mm=Math.floor(sec/60), ss=sec%60;
   const idx=LEVEL_ORDER.indexOf(LV.id), story=idx>=0;
-  const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Это конец демо-версии. Следующие камеры ещё готовятся, а я пока подготовлю новые неприятности.']];
+  const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Это конец демо-версии. Следующие камеры ещё готовятся, а я пока подготовлю новые неприятности.'],['Камера 04 пройдена','Переключение','АРГО: Кнопки, лазеры и турель. Хорошая работа. Следующая камера ещё впереди.']];
   $('doneTag').textContent=story?TITLES[idx][0]:'Тестовая камера пройдена';
   $('doneTitle').textContent=story?TITLES[idx][1]:'Тест завершён';
   $('doneNote').textContent=story?TITLES[idx][2]:'Режим разработчика: результат не записывается.';
