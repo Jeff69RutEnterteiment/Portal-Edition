@@ -58,6 +58,16 @@ kbd.o{border-color:var(--orange);color:#ffc08a}
 .rings .o{animation-delay:-1.7s}
 @keyframes ringPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 .mainnav{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+/* Campaign chapter picker stays inside the menu and scrolls independently. */
+.menu-wrap{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+.campaign-toggle{border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(255,255,255,.035)}
+.campaign-list{max-height:36vh;overflow-y:auto;overscroll-behavior:contain;padding:5px 8px 5px 0;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(3,6,10,.72);scrollbar-width:thin;scrollbar-color:rgba(120,160,190,.65) rgba(255,255,255,.05)}
+.campaign-list .nav{padding:7px 12px 7px 20px;gap:0;animation:none}
+.campaign-list .nav span{font-size:clamp(15px,2.1vw,19px);letter-spacing:.04em}
+.campaign-list .nav small{font-size:11px}
+.campaign-list .nav::before{top:7px;bottom:7px}
+@media (max-height:650px){.campaign-list{max-height:29vh}.menu-wrap{max-height:calc(100% - 56px)}}
+
 .nav{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:transparent;border:0;color:var(--ink);padding:12px 18px 12px 24px;cursor:pointer;font:inherit;transition:transform .18s ease,background .18s ease;animation:navIn .5s ease both}
 .nav:nth-child(2){animation-delay:.08s}
 .nav:nth-child(3){animation-delay:.16s}
