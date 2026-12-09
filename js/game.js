@@ -1108,7 +1108,7 @@ function buildExtraChamber(index){
   const lamp=new T.PointLight(accent===0xff263c?0xffaaaa:accent,0.8,32);
   lamp.position.set(x,6.8,-14);scene.add(lamp);
   const lev={
-    id:'story'+n,spawn:[x,0.91,8],b:[x-8.04,x+8.04,-30.04,10.04,8.04,-3.04],
+    id:'story'+n,spawn:[x,0.91,8],b:[x-8.04,x+8.04,-30.04,10.04,8.04,-3.04],turrets:[3,4,7,10,11,13,14,15].indexOf(index)!==-1,
     exit:function(){return Math.abs(P[0]-x)<1.65&&Math.abs(P[2]+27.1)<1.8&&P[1]<2.5;},
     hazard:function(){
       for(let j=0;j<beamZ.length;j++) if(Math.abs(P[2]-beamZ[j])<0.42&&P[1]<2.0) return true;
