@@ -43,7 +43,8 @@
         <button class="nav o" id="navSettings" type="button"><span>Настройки</span><small>Графика, экран, управление</small></button>
         <button class="nav b" id="navProfile" type="button"><span>Профиль</span><small id="navProfileSub">Гость</small></button>
       </nav>
-      <nav class="mainnav" id="chamberList" aria-label="Пройденные камеры"></nav>
+      <button class="nav o campaign-toggle" id="navCampaign" type="button" aria-expanded="false" aria-controls="chamberList"><span>Сюжетная кампания · 20 камер</span><small>Открыть список уровней</small></button>
+      <nav class="mainnav campaign-list" id="chamberList" aria-label="Сюжетная кампания" hidden></nav>
       <p class="note" id="touchNote" hidden>Для игры нужны клавиатура и мышь.</p>
     </div>
     <div class="menu-foot">
