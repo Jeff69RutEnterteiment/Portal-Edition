@@ -632,6 +632,65 @@ function updateCube(dt){
   if(doorAmt>0.55){ s3.door.min[1]=60; s3.door.max[1]=61; } else { s3.door.min[1]=s3.doorClosed[0]; s3.door.max[1]=s3.doorClosed[1]; }
 }
 
+
+/* ---------- story chamber 04 "Перекрёстный огонь": twin floor switches, laser gates and turrets ---------- */
+const OX4=400;
+const STORY4G=new T.Group(); scene.add(STORY4G);
+const s4={};
+s4.floor=addBox(OX4-8,-1,-32,OX4+8,0,10,matFloor,true);
+s4.ceil=addBox(OX4-8,8,-32,OX4+8,9,10,matMetal,false);
+s4.left=addBox(OX4-9,0,-32,OX4-8,8,10,matWhite,true);
+s4.right=addBox(OX4+8,0,-32,OX4+9,8,10,matWhite,true);
+s4.back=addBox(OX4-8,0,10,OX4+8,8,11,matWhite,true);
+s4.far=addBox(OX4-8,0,-33,OX4+8,8,-32,matWhite,true);
+CUR=STORY4G;
+(function(){
+  const lm=new T.MeshBasicMaterial({color:0xfff6e6,fog:false});
+  [[-5,4],[5,4],[-5,-8],[5,-8],[0,-23]].forEach(function(p){
+    const m=new T.Mesh(new T.PlaneGeometry(3.2,0.9),lm); m.rotation.x=Math.PI/2; m.position.set(OX4+p[0],7.98,p[1]); STORY4G.add(m);
+  });
+})();
+const pl11=new T.PointLight(0xfff4e0,0.42,36); pl11.position.set(OX4,7,3); scene.add(pl11);
+const pl12=new T.PointLight(0xfff4e0,0.42,36); pl12.position.set(OX4,7,-18); scene.add(pl12);
+addSign(6,1.2,[OX4,3.7,9.99],Math.PI,function(g,W,H){
+  signBase(g,W,H); g.textBaseline='middle'; g.textAlign='left';
+  g.fillStyle='#e9eef5'; g.font='800 '+Math.round(H*0.34)+'px "Exo 2",Arial,sans-serif';
+  g.fillText('КАМЕРА 04',H*0.3,H*0.42);
+  g.fillStyle='#ff7777'; g.font='700 '+Math.round(H*0.2)+'px "Exo 2",Arial,sans-serif';
+  g.fillText('ПЕРЕКРЁСТНЫЙ ОГОНЬ',H*0.3,H*0.77);
+});
+/* Two latching floor switches. Both must be stepped on to disable the laser gates and open the exit. */
+const button4State=[false,false], button4Top=[];
+[-4.8,4.8].forEach(function(x,i){
+  bx(2.1,0.12,2.1,mDark,OX4+x,0.06,3.2,STORY4G);
+  button4Top.push(bx(1.65,0.08,1.65,new T.MeshBasicMaterial({color:0xff8a2a}),OX4+x,0.16,3.2,STORY4G));
+  cyl(0.13,0.13,0.08,mSteel,OX4+x,0.23,3.2,STORY4G);
+});
+/* Laser barriers across the corridor. */
+const laser4Mat=new T.MeshBasicMaterial({color:0xff263d,transparent:true,opacity:0.9});
+const laser4GlowMat=new T.MeshBasicMaterial({color:0xff263d,transparent:true,opacity:0.18,blending:T.AdditiveBlending,depthWrite:false});
+const laser4=[];
+[-10,-17].forEach(function(z){
+  const beam=bx(15,0.07,0.07,laser4Mat,OX4,1.45,z,STORY4G);
+  const glow=bx(15,0.24,0.24,laser4GlowMat,OX4,1.45,z,STORY4G);
+  laser4.push(beam,glow);
+});
+/* Exit door and illuminated destination pad. */
+s4.door=addBox(OX4-2,0,-27,OX4+2,4.2,-26,matMetal,false);
+s4.doorClosed=[s4.door.min[1],s4.door.max[1]];
+const door4Glow=bx(3.6,0.08,0.06,new T.MeshBasicMaterial({color:0xff4a3a}),OX4,4.3,-25.96,STORY4G);
+cyl(1.2,1.3,0.1,36,mDark,OX4,0.05,-29.5,STORY4G);
+const pad4=mk(new T.CircleGeometry(1,36),new T.MeshBasicMaterial({map:texPad}),OX4,0.105,-29.5,STORY4G); pad4.rotation.x=-Math.PI/2;
+const pad4Light=new T.PointLight(0x4de8b0,0.9,7); pad4Light.position.set(OX4,2,-29.5); scene.add(pad4Light);
+let door4Amt=0;
+function resetButtons4(){
+  button4State[0]=false; button4State[1]=false; door4Amt=0;
+  button4Top.forEach(function(m){m.material.color.set(0xff8a2a);});
+  laser4.forEach(function(m){m.visible=true;});
+  door4Glow.material.color.set(0xff4a3a);
+  s4.door.min[1]=s4.doorClosed[0]; s4.door.max[1]=s4.doorClosed[1]; s4.door.mesh.position.y=2.1;
+}
+
 /* turrets */
 const turrets=[];
 const mTurW=new T.MeshPhongMaterial({color:0xeef1f4,specular:0x9aa4b2,shininess:80});
@@ -657,6 +716,11 @@ function addTurret(x,y,z,yaw){
 addTurret(OX3-7.85,3.2,-15,Math.PI/2);
 addTurret(OX3+7.85,3.2,-22,-Math.PI/2);
 addTurret(OX3,6.2,-25.85,0);
+
+addTurret(OX4-7.85,3.0,-21,Math.PI/2);
+addTurret(OX4+7.85,3.0,-24,-Math.PI/2);
+addTurret(OX4,6.1,-30,0);
+
 const TUR_RANGE=20, TUR_COS=Math.cos(1.05);
 function segMesh(m,a,b,w){
   const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2], len=Math.hypot(dx,dy,dz);
@@ -807,7 +871,33 @@ LEVELS.story3={id:'story3',spawn:[OX3,0.91,8],b:[OX3-8.04,OX3+8.04,-32.04,10.04,
   tick:function(){
     if(P[2]<-12.6&&P[2]>-26&&P[1]>-0.2&&this.cp[2]>-12){ this.cp=[OX3,0.91,-14.6]; say('АРГО','Контрольная точка. Дальше — плита, дверь и турели. По порядку важности: турели.'); }
   }};
-const LEVEL_ORDER=['story1','story2','story3'];
+
+LEVELS.story4={id:'story4',spawn:[OX4,0.91,8],b:[OX4-8.04,OX4+8.04,-33.04,10.04,8.04,-3.04],turrets:true,
+  exit:function(){ return Math.abs(P[0]-OX4)<1.5&&Math.abs(P[2]+29.5)<1.4&&P[1]>0.25&&P[1]<2.0&&button4State[0]&&button4State[1]; },
+  tick:function(){
+    for(let i=0;i<2;i++){
+      const bx0=OX4+(i===0?-4.8:4.8);
+      if(!button4State[i]&&Math.abs(P[0]-bx0)<0.95&&Math.abs(P[2]-3.2)<0.95&&P[1]<1.5){
+        button4State[i]=true; button4Top[i].material.color.set(0x4de8b0);
+        say('АРГО',i===0?'Первая кнопка активирована. Вторая находится справа.':'Обе кнопки активированы. Лазерные барьеры отключены, выход открыт.');
+      }
+    }
+    const unlocked=button4State[0]&&button4State[1];
+    laser4.forEach(function(m){m.visible=!unlocked;});
+    door4Glow.material.color.set(unlocked?0x4de8b0:0xff4a3a);
+    door4Amt=Math.max(0,Math.min(1,door4Amt+(unlocked?1:-1)*dt*1.5));
+    s4.door.mesh.position.y=2.1+door4Amt*4.6;
+    if(door4Amt>0.55){s4.door.min[1]=60;s4.door.max[1]=61;}
+    else{s4.door.min[1]=s4.doorClosed[0];s4.door.max[1]=s4.doorClosed[1];}
+    if(unlocked&&this.cp[2]>-8&&P[2]<-8){this.cp=[OX4,0.91,-8.5];say('АРГО','Контрольная точка сохранена. Теперь осторожно: турели не получили уведомление об отключении лазеров.');}
+  },
+  hazard:function(){
+    if(button4State[0]&&button4State[1]) return false;
+    return P[1]>0.7&&P[1]<2.2&&Math.abs(P[0]-OX4)<7.3&&
+      (Math.abs(P[2]+10)<0.42||Math.abs(P[2]+17)<0.42);
+  }};
+
+const LEVEL_ORDER=['story1','story2','story3','story4'];
 let LV=LEVELS.story1;
 const SPAWN=LV.spawn.slice();
 function setLevel(id){ LV=LEVELS[id]||LEVELS.story1; try{ $('tGrab').hidden=!LV.cube; $('hpbar').hidden=!LV.turrets; }catch(e){} SPAWN[0]=LV.spawn[0]; SPAWN[1]=LV.spawn[1]; SPAWN[2]=LV.spawn[2]; LV.cp=LV.spawn.slice(); if(typeof applyLights==='function'&&window.__gfxReady) applyLights(); }
@@ -1551,7 +1641,7 @@ function recordRun(sec,idx){
   const p=curProfile();
   if(!p) return '';
   p.runs=(p.runs||0)+1;
-  const key=['best','best2','best3'][idx]||'best';
+  const key=['best','best2','best3','best4'][idx]||'best';
   const record=(p[key]==null||sec<p[key]);
   if(record) p[key]=sec;
   saveProfiles(); renderProfiles(); updateChip();
@@ -1807,6 +1897,14 @@ function storyLines2(){
     [40,'Если не получается попасть в стену над выступом, подойдите ближе к окну и целитесь выше.']
   ];
 }
+function storyLines4(){
+  return [
+    [0.8,'Камера 04: «Перекрёстный огонь». Две кнопки управляют лазерной защитой и дверью.'],
+    [7,'Наступите на обе оранжевые площадки. После этого лазеры отключатся.'],
+    [15,'За барьерами дежурят турели. Следите за красными прицельными лучами и используйте укрытия.'],
+    [27,'Выход за дверью в дальнем конце камеры. Удачи. Она вам понадобится.']
+  ];
+}
 function storyLines3(){
   return [
     [0.8,'Камера 03: «Нагрузка». Окон здесь нет. Окна закончились — бюджет тоже.'],
@@ -1828,7 +1926,7 @@ function storyLines(){
   ];
 }
 let STORY=[];
-function storyReset(){ clearTimeout(subTimer); $('sub').classList.remove('show'); storyIdx=0; storyBoth=false; STORY=LV.id==='story1'?storyLines():(LV.id==='story2'?storyLines2():(LV.id==='story3'?storyLines3():[])); }
+function storyReset(){ clearTimeout(subTimer); $('sub').classList.remove('show'); storyIdx=0; storyBoth=false; STORY=LV.id==='story1'?storyLines():(LV.id==='story2'?storyLines2():(LV.id==='story3'?storyLines3():(LV.id==='story4'?storyLines4():[]))); }
 function storyTick(){
   if(storyIdx<STORY.length&&elapsed>=STORY[storyIdx][0]&&!storyBoth){ say('АРГО',STORY[storyIdx][1]); storyIdx++; }
 }
@@ -1845,7 +1943,7 @@ function setState(s){
   hudEl.hidden=!(s==='play'||s==='paused');
 }
 function resetLevel(){
-  resetPortals(); storyReset(); cubeReset(); turretsReset();
+  resetPortals(); storyReset(); cubeReset(); turretsReset(); resetButtons4();
   P[0]=SPAWN[0]; P[1]=SPAWN[1]; P[2]=SPAWN[2]; V[0]=V[1]=V[2]=0;
   yaw=0; pitch=0; roll=0; grounded=false; elapsed=0; shots=0; kick=0;
   safe[0]=SPAWN[0]; safe[1]=SPAWN[1]; safe[2]=SPAWN[2];
@@ -1884,7 +1982,7 @@ function syncMenu(){
 function complete(){
   const sec=Math.floor(elapsed), mm=Math.floor(sec/60), ss=sec%60;
   const idx=LEVEL_ORDER.indexOf(LV.id), story=idx>=0;
-  const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Это конец демо-версии. Следующие камеры ещё готовятся, а я пока подготовлю новые неприятности.']];
+  const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Камера 04 открыта.'],['Камера 04 пройдена','Перекрёстный огонь','АРГО: Две кнопки, лазеры и турели. Вы прошли испытание. Камеры дальше пока готовятся.']];
   $('doneTag').textContent=story?TITLES[idx][0]:'Тестовая камера пройдена';
   $('doneTitle').textContent=story?TITLES[idx][1]:'Тест завершён';
   $('doneNote').textContent=story?TITLES[idx][2]:'Режим разработчика: результат не записывается.';
