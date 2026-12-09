@@ -177,3 +177,9 @@ input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 #tGrab{width:64px;height:64px;font-size:12px;letter-spacing:.06em;right:calc(max(20px,env(safe-area-inset-right,0px)) + 200px);bottom:30px}
 #hudver{position:absolute;bottom:16px;left:max(16px,env(safe-area-inset-left,0px));font:600 11px var(--display);letter-spacing:.18em;text-transform:uppercase;color:rgba(233,238,245,.55)}
 @media (prefers-reduced-motion:reduce){#hint{transition:none}}
+
+#bossbar{position:absolute;left:50%;top:max(18px,env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(360px,58%);height:18px;border:1px solid rgba(255,110,130,.75);border-radius:8px;background:rgba(8,10,16,.82);overflow:hidden;box-shadow:0 0 18px rgba(255,50,80,.22)}
+#bossbar span{position:absolute;z-index:2;inset:0;text-align:center;font:800 10px/16px var(--display);letter-spacing:.18em;color:#fff;text-shadow:0 1px 3px #000}
+#bossbar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff3155,#ff9a42);transition:width .12s}
+#tBomb{width:72px;height:72px;right:calc(max(20px,env(safe-area-inset-right,0px)) + 176px);bottom:26px;font-size:12px;letter-spacing:.04em;border-color:#ffae43;color:#ffd18c}
+@media (max-width:600px){#tBomb{right:calc(max(16px,env(safe-area-inset-right,0px)) + 156px);bottom:106px;width:62px;height:62px}}
