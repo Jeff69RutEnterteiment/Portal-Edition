@@ -650,6 +650,8 @@ CUR=STORY4G;
     const m=new T.Mesh(new T.PlaneGeometry(3.2,0.9),lm); m.rotation.x=Math.PI/2; m.position.set(OX4+p[0],7.98,p[1]); STORY4G.add(m);
   });
 })();
+/* Restore main asset group after constructing chamber 04. */
+CUR=MAING;
 const pl11=new T.PointLight(0xfff4e0,0.42,36); pl11.position.set(OX4,7,3); scene.add(pl11);
 const pl12=new T.PointLight(0xfff4e0,0.42,36); pl12.position.set(OX4,7,-18); scene.add(pl12);
 addSign(6,1.2,[OX4,3.7,9.99],Math.PI,function(g,W,H){
