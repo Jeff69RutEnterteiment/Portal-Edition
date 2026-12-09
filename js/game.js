@@ -681,6 +681,7 @@ function turretsReset(){
   s3.door.min[1]=s3.doorClosed[0]; s3.door.max[1]=s3.doorClosed[1]; s3.door.mesh.position.y=2;
   plateMat.color.set(0xff8a2a); doorGlowMat.color.set(0xff4a3a);
   turrets.forEach(function(t){ t.aim=0; t.cd=0; t.laser.visible=false; t.tracer.visible=false; });
+  if(typeof s4Panels!=='undefined'){ s4Panels.forEach(function(q){q.on=true;q.wasNear=false;q.beam.visible=true;q.button.material=mGlowO;}); }
   setHpUI();
 }
 function blockedLOS(o,d,dist){
