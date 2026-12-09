@@ -1120,10 +1120,114 @@ function buildExtraChamber(index){
 }
 for(let i=0;i<16;i++) buildExtraChamber(i);
 
-const LEVEL_ORDER=['story1','story2','story3','story4'].concat(EXTRA_LEVELS.map(function(l){return l.id;}));
+
+/* ---------- chamber 21: final boss battle against AGRO ---------- */
+const BOSS_X=1200, BOSS_G=new T.Group(); scene.add(BOSS_G);
+const bossShell=new T.MeshStandardMaterial({color:0x273b4d,metalness:0.82,roughness:0.22,emissive:0x10283b});
+const bossCoreMat=new T.MeshBasicMaterial({color:0xff354f});
+const bossEyeMat=new T.MeshBasicMaterial({color:0xffd5a0});
+const bossRingMat=new T.MeshBasicMaterial({color:0x44caff,transparent:true,opacity:0.8});
+const bossBody=new T.Mesh(new T.IcosahedronGeometry(1.35,2),bossShell); BOSS_G.add(bossBody);
+const bossCore=new T.Mesh(new T.SphereGeometry(0.58,24,18),bossCoreMat); BOSS_G.add(bossCore);
+const bossEye=new T.Mesh(new T.SphereGeometry(0.18,16,12),bossEyeMat); bossEye.position.set(0,0.28,1.08); BOSS_G.add(bossEye);
+const bossRing=new T.Mesh(new T.TorusGeometry(1.85,0.11,12,64),bossRingMat); bossRing.rotation.x=0.9; BOSS_G.add(bossRing);
+for(let k=0;k<4;k++){ const arm=new T.Mesh(new T.CylinderGeometry(0.1,0.2,1.3,10),bossShell); arm.position.set(Math.cos(k*Math.PI/2)*1.25,Math.sin(k*Math.PI/2)*0.8,0); arm.rotation.z=-Math.sin(k*Math.PI/2)*0.65; BOSS_G.add(arm); }
+BOSS_G.position.set(BOSS_X,3.0,-18);
+const bossShots=[], playerBombs=[];
+const bombMat=new T.MeshStandardMaterial({color:0xffa52f,metalness:0.4,roughness:0.3,emissive:0x552000});
+const enemyShotMat=new T.MeshBasicMaterial({color:0xff3155});
+let bossHP=240,bossOpen=0,bossFire=2,bossDead=false,bossHitFlash=0;
+function bossBar(){ const f=$('bossfill'); if(f) f.style.width=Math.max(0,bossHP/240*100)+'%'; const b=$('bossbar'); if(b) b.hidden=!(LV&&LV.boss); }
+function bossReset(){
+  bossHP=240; bossOpen=0; bossFire=2; bossDead=false; bossHitFlash=0;
+  BOSS_G.visible=true; BOSS_G.position.set(BOSS_X,3,-18);
+  bossShots.forEach(function(q){scene.remove(q.mesh);}); bossShots.length=0;
+  playerBombs.forEach(function(q){scene.remove(q.mesh);}); playerBombs.length=0;
+  bossBar();
+}
+function fireBomb(){
+  if(state!=='play'||!LV.boss||playerBombs.length>=3) return;
+  const d=forwardVec(), m=new T.Mesh(new T.SphereGeometry(0.22,14,10),bombMat);
+  m.position.set(camera.position.x+d[0]*0.8,camera.position.y+d[1]*0.8,camera.position.z+d[2]*0.8); scene.add(m);
+  playerBombs.push({mesh:m,v:[d[0]*13,d[1]*13+3,d[2]*13],life:2.4});
+  hint('Бомба выпущена · максимум три одновременно');
+}
+function bossDamage(amount,source){
+  if(bossDead) return;
+  if(source==='portal'&&bossOpen<=0){ hint('Броня АГРО закрыта! Сначала оглушите его бомбой'); return; }
+  bossHP=Math.max(0,bossHP-amount); bossHitFlash=0.16; bossBar();
+  if(bossHP<=0){
+    bossDead=true; BOSS_G.visible=false;
+    say('АРГО','Я… больше не могу удерживать протокол. Вы сделали это. Я снова слышу собственный голос. Спасибо.');
+    hint('АГРО побеждён! Идите к порталу выхода');
+  } else if(source==='bomb') say('АРГО','Щит повреждён! Сейчас! Стреляйте портальной пушкой в ядро!');
+}
+function explodeBomb(q){
+  const dx=BOSS_G.position.x-q.mesh.position.x,dy=BOSS_G.position.y-q.mesh.position.y,dz=BOSS_G.position.z-q.mesh.position.z;
+  const dist=Math.hypot(dx,dy,dz);
+  if(dist<7.5){ bossOpen=Math.max(bossOpen,4.5); bossDamage(Math.max(12,48-dist*4),'bomb'); }
+  const flash=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshBasicMaterial({color:0xffb34d,transparent:true,opacity:0.6}));
+  flash.position.copy(q.mesh.position); flash.scale.setScalar(1.2); scene.add(flash);
+  setTimeout(function(){scene.remove(flash);flash.geometry.dispose();flash.material.dispose();},180);
+  scene.remove(q.mesh);
+}
+function updateBoss(dt){
+  if(!LV.boss) return;
+  bossOpen=Math.max(0,bossOpen-dt); bossFire-=dt; bossHitFlash=Math.max(0,bossHitFlash-dt);
+  BOSS_G.position.x=BOSS_X+Math.sin(elapsed*0.8)*2.1;
+  BOSS_G.position.y=3+Math.sin(elapsed*1.7)*0.55;
+  BOSS_G.rotation.y=Math.sin(elapsed*0.65)*0.35; bossRing.rotation.z+=dt*1.1;
+  bossCoreMat.color.set(bossOpen>0?0x5dffcf:0xff354f);
+  bossShell.emissive.set(bossHitFlash>0?0x552233:0x10283b);
+  for(let i=playerBombs.length-1;i>=0;i--){
+    const q=playerBombs[i]; q.life-=dt; q.v[1]-=9.8*dt;
+    q.mesh.position.x+=q.v[0]*dt; q.mesh.position.y+=q.v[1]*dt; q.mesh.position.z+=q.v[2]*dt;
+    const dx=q.mesh.position.x-BOSS_G.position.x,dy=q.mesh.position.y-BOSS_G.position.y,dz=q.mesh.position.z-BOSS_G.position.z;
+    if(Math.hypot(dx,dy,dz)<1.9||q.life<=0||q.mesh.position.y<0.25){
+      explodeBomb(q); playerBombs.splice(i,1);
+    }
+  }
+  if(!bossDead&&bossFire<=0){
+    bossFire=2.25; const d=[P[0]-BOSS_G.position.x,P[1]+0.5-BOSS_G.position.y,P[2]-BOSS_G.position.z], len=Math.hypot(d[0],d[1],d[2])||1;
+    const m=new T.Mesh(new T.SphereGeometry(0.24,12,10),enemyShotMat); m.position.copy(BOSS_G.position); scene.add(m);
+    bossShots.push({mesh:m,v:[d[0]/len*8,d[1]/len*8,d[2]/len*8],life:3.2});
+  }
+  for(let i=bossShots.length-1;i>=0;i--){
+    const q=bossShots[i]; q.life-=dt; q.mesh.position.x+=q.v[0]*dt; q.mesh.position.y+=q.v[1]*dt; q.mesh.position.z+=q.v[2]*dt;
+    const d=Math.hypot(q.mesh.position.x-P[0],q.mesh.position.y-(P[1]+0.3),q.mesh.position.z-P[2]);
+    if(d<0.8){ hurtPlayer(18); q.life=0; }
+    if(q.life<=0){scene.remove(q.mesh);bossShots.splice(i,1);}
+  }
+}
+function bossPortalHit(o,d){
+  if(!LV.boss||bossDead) return false;
+  const c=BOSS_G.position, ox=o[0]-c.x,oy=o[1]-c.y,oz=o[2]-c.z;
+  const b=ox*d[0]+oy*d[1]+oz*d[2], cc=ox*ox+oy*oy+oz*oz-2.0*2.0, disc=b*b-cc;
+  if(disc<0) return false;
+  const t=-b-Math.sqrt(disc);
+  if(t<0||t>65) return false;
+  kick=1; shots++; bossDamage(18,'portal'); return true;
+}
+addBox(BOSS_X-9,-1,-31,BOSS_X+9,0,10,matFloor,false);
+addBox(BOSS_X-9,8,-31,BOSS_X+9,9,10,matMetal,false);
+addBox(BOSS_X-10,0,-31,BOSS_X-9,8,10,matWhite,true);
+addBox(BOSS_X+9,0,-31,BOSS_X+10,8,10,matWhite,true);
+addBox(BOSS_X-9,0,10,BOSS_X+9,8,11,matWhite,true);
+addBox(BOSS_X-9,0,-32,BOSS_X-2.4,8,-31,matWhite,true);
+addBox(BOSS_X+2.4,0,-32,BOSS_X+9,8,-31,matWhite,true);
+addBox(BOSS_X-2.4,5.4,-32,BOSS_X+2.4,8,-31,matWhite,true);
+addBox(BOSS_X-6,0,-8,BOSS_X-3,1.2,-6,matMetal,false);
+addBox(BOSS_X+3,0,-13,BOSS_X+6,1.2,-11,matMetal,false);
+addBox(BOSS_X-1.4,0,-23,BOSS_X+1.4,2.4,-21.5,matMetal,false);
+const bossLev={id:'story21',spawn:[BOSS_X,0.91,8],b:[BOSS_X-9.04,BOSS_X+9.04,-31.04,10.04,8.04,-3.04],boss:true,
+ exit:function(){return bossDead&&Math.abs(P[0]-BOSS_X)<1.8&&P[2]<-28&&P[2]>-31&&P[1]<3;},
+ hazard:function(){return false;},tick:function(){}};
+LEVELS.story21=bossLev;
+
+const LEVEL_ORDER=['story1','story2','story3','story4'].concat(EXTRA_LEVELS.map(function(l){return l.id;}),['story21']);
 let LV=LEVELS.story1;
 const SPAWN=LV.spawn.slice();
-function setLevel(id){ LV=LEVELS[id]||LEVELS.story1; try{ $('tGrab').hidden=!LV.cube; $('hpbar').hidden=!LV.turrets; }catch(e){} SPAWN[0]=LV.spawn[0]; SPAWN[1]=LV.spawn[1]; SPAWN[2]=LV.spawn[2]; LV.cp=LV.spawn.slice(); if(typeof applyLights==='function'&&window.__gfxReady) applyLights(); }
+function setLevel(id){ LV=LEVELS[id]||LEVELS.story1; try{ $('tGrab').hidden=!LV.cube; $('hpbar').hidden=!LV.turrets; $('tBomb').hidden=!LV.boss; $('bossbar').hidden=!LV.boss; }catch(e){} SPAWN[0]=LV.spawn[0]; SPAWN[1]=LV.spawn[1]; SPAWN[2]=LV.spawn[2]; LV.cp=LV.spawn.slice(); if(typeof applyLights==='function'&&window.__gfxReady) applyLights(); }
 function respawn(){ const c=LV.cp||LV.spawn; P[0]=c[0]; P[1]=c[1]; P[2]=c[2]; V[0]=V[1]=V[2]=0; roll=0; safe[0]=c[0]; safe[1]=c[1]; safe[2]=c[2]; }
 const P=SPAWN.slice(), V=[0,0,0];
 let yaw=0,pitch=0,roll=0,grounded=false,elapsed=0,shots=0,state='menu';
@@ -1472,6 +1576,7 @@ function update(dt){
   }
   if(P[1]<-30){ respawn(); hint('Вы упали. Возвращение на старт'); }
   if(LV.turrets) updateTurrets(dt);
+  if(LV.boss) updateBoss(dt);
   if(LV.cube) updateCube(dt);
   if(LV.tick) LV.tick();
   if(LV.hazard&&LV.hazard()){ respawn(); hint('Кислота! Возвращение к контрольной точке'); say('АРГО','Кислота — это не короткий путь. Возвращаю вас к последней контрольной точке.'); }
@@ -2047,8 +2152,9 @@ function initTouch(){
     $(id).addEventListener('pointerdown',run);
     $(id).addEventListener('touchstart',run,{passive:false});
   }
-  tap('tBlue',function(){ if(state==='play') tryPlace(0); });
-  tap('tOrange',function(){ if(state==='play') tryPlace(1); });
+  tap('tBlue',function(){ if(state==='play'){ if(LV.boss&&bossPortalHit([camera.position.x,camera.position.y,camera.position.z],forwardVec())) return; tryPlace(0); } });
+  tap('tOrange',function(){ if(state==='play'){ if(LV.boss&&bossPortalHit([camera.position.x,camera.position.y,camera.position.z],forwardVec())) return; tryPlace(1); } });
+  tap('tBomb',function(){ fireBomb(); });
   tap('tReset',function(){ if(state==='play'){ resetPortals(); hint('Порталы убраны'); } });
   tap('tPause',function(){ if(state==='play') setState('paused'); });
   tap('tGrab',function(){ toggleGrab(); });
@@ -2251,7 +2357,7 @@ let STORY=[];
 function storyReset(){
   clearTimeout(subTimer); $('sub').classList.remove('show'); storyIdx=0; storyBoth=false;
   const id=LV.id;
-  STORY=id==='story1'?storyLines():id==='story2'?storyLines2():id==='story3'?storyLines3():id==='story4'?storyLines4():(STORY_EXTRA[id]||[]);
+  STORY=id==='story1'?storyLines():id==='story2'?storyLines2():id==='story3'?storyLines3():id==='story4'?storyLines4():id==='story21'?[[0.8,'Камера 21. Центральное ядро. Я больше не могу скрывать правду. Я — АГРО. И я запустил блокировку, потому что НОЛЬ всё ещё внутри меня.'],[9,'Мои защитные оболочки активированы. Бомбы перегружают щит, а выстрелы портальной пушки пробивают открытое ядро. Используйте F, чтобы бросить бомбу. На телефоне — кнопка БОМБА.'],[22,'Не стойте на месте! Я буду выпускать энергетические заряды. Уклоняйтесь, бросайте бомбы, затем стреляйте в светящееся ядро!'],[39,'Я не хочу причинить вам вред. Но НОЛЬ перехватил управление боевыми системами. Пожалуйста… остановите меня!']]:(STORY_EXTRA[id]||[]);
 }
 function storyTick(){
   if(storyIdx<STORY.length&&elapsed>=STORY[storyIdx][0]&&!storyBoth){ say('АРГО',STORY[storyIdx][1]); storyIdx++; }
@@ -2269,7 +2375,7 @@ function setState(s){
   hudEl.hidden=!(s==='play'||s==='paused');
 }
 function resetLevel(){
-  resetPortals(); storyReset(); cubeReset(); turretsReset();
+  resetPortals(); storyReset(); cubeReset(); turretsReset(); bossReset();
   P[0]=SPAWN[0]; P[1]=SPAWN[1]; P[2]=SPAWN[2]; V[0]=V[1]=V[2]=0;
   yaw=0; pitch=0; roll=0; grounded=false; elapsed=0; shots=0; kick=0;
   safe[0]=SPAWN[0]; safe[1]=SPAWN[1]; safe[2]=SPAWN[2];
@@ -2300,7 +2406,7 @@ function syncMenu(){
   for(let i=0;i<LEVEL_ORDER.length;i++){
     const id=LEVEL_ORDER[i];
     const b=document.createElement('button'); b.type='button'; b.className='nav b';
-    const sp=document.createElement('span'); sp.textContent='Камера '+String(i+1).padStart(2,'0')+' · '+(i<4?['Первый шаг','Перепад','Нагрузка','Переключение'][i]:extraNames[i-4]);
+    const sp=document.createElement('span'); sp.textContent='Камера '+String(i+1).padStart(2,'0')+' · '+(i<4?['Первый шаг','Перепад','Нагрузка','Переключение'][i]:(i===20?'АГРО · Последний бой':extraNames[i-4]));
     const sm=document.createElement('small');
     sm.textContent=i<progress?'Пройти заново':(i===progress?'Продолжить кампанию':'Открыть камеру');
     b.appendChild(sp); b.appendChild(sm);
@@ -2312,7 +2418,7 @@ function complete(){
   const sec=Math.floor(elapsed), mm=Math.floor(sec/60), ss=sec%60;
   const idx=LEVEL_ORDER.indexOf(LV.id), story=idx>=0;
   const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Камера 04 открыта.'],['Камера 04 пройдена','Переключение','АРГО: Кнопки, лазеры и турель. Впереди ещё больше испытаний.']];
-  const title=story?(TITLES[idx]||['Камера '+String(idx+1).padStart(2,'0')+' пройдена',extraNames[idx-4]||'Испытание','АРГО: Камера пройдена. Следующая уже открыта.']):null;
+  const title=story?(TITLES[idx]||['Камера '+String(idx+1).padStart(2,'0')+' пройдена',idx===20?'АГРО · Последний бой':(extraNames[idx-4]||'Испытание'),idx===20?'АРГО: Вы остановили меня. Теперь комплекс свободен. Спасибо.':'АРГО: Камера пройдена. Следующая уже открыта.']):null;
   $('doneTag').textContent=story?title[0]:'Тестовая камера пройдена';
   $('doneTitle').textContent=story?title[1]:'Тест завершён';
   $('doneNote').textContent=story?title[2]:'Режим разработчика: результат не записывается.';
@@ -2344,7 +2450,7 @@ canvas.addEventListener('mousedown',function(e){
   if(state!=='play') return;
   e.preventDefault();
   if(!isLocked()) requestLock();
-  if(e.button===0) tryPlace(0); else if(e.button===2) tryPlace(1);
+  if(e.button===0){ if(LV.boss&&bossPortalHit([camera.position.x,camera.position.y,camera.position.z],forwardVec())) return; tryPlace(0); } else if(e.button===2){ if(LV.boss&&bossPortalHit([camera.position.x,camera.position.y,camera.position.z],forwardVec())) return; tryPlace(1); }
 });
 stage.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 window.addEventListener('keydown',function(e){
@@ -2353,6 +2459,7 @@ window.addEventListener('keydown',function(e){
     if(e.code==='Space'||e.code.indexOf('Arrow')===0) e.preventDefault();
     if(e.code==='KeyR'&&!e.repeat){ resetPortals(); hint('Порталы убраны'); }
     if(e.code==='KeyE'&&!e.repeat) toggleGrab();
+    if(e.code==='KeyF'&&!e.repeat) fireBomb();
   }
 });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
