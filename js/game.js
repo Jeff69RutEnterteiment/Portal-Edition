@@ -949,7 +949,126 @@ LEVELS.story4={id:'story4',spawn:[OX4,0.91,8],b:[OX4-8.04,OX4+8.04,-30.04,10.04,
       if(q.on&&Math.abs(P[2]-q.z)<0.42&&Math.abs(P[0]-OX4)<4.8&&P[1]<3.8){respawn();hint('Лазер! Вернулись к началу камеры');}
     }
   }};
-const LEVEL_ORDER=['story1','story2','story3','story4'];
+
+/* ---------- original campaign: chambers 05-20 ---------- */
+const EXTRA_LEVELS=[];
+const extraNames=[
+ 'Разлом','Шахта импульса','Тихий коридор','Красный протокол',
+ 'Архив турелей','Вертикальный маршрут','Слепая зона','Двойной контур',
+ 'Обход реактора','Лабиринт опор','Последний лифт','Перекрёстный огонь',
+ 'Нулевая гравитация','Сектор перегрузки','Испытание архитектора','Финальный протокол'
+];
+const extraAccent=[0x37bfff,0xffa52f,0x55e0b0,0xff4545,0xa78bfa,0x42d6d0,0xffb84d,0x7aa2ff];
+function buildExtraChamber(index){
+  const n=index+5, x=500+index*40, name=extraNames[index], accent=extraAccent[index%extraAccent.length];
+  const glow=new T.MeshBasicMaterial({color:accent});
+  const red=new T.MeshBasicMaterial({color:0xff263c,transparent:true,opacity:0.72});
+  const steel=new T.MeshStandardMaterial({color:0x303b47,metalness:0.78,roughness:0.36});
+  const panel=new T.MeshStandardMaterial({color:0x202a34,metalness:0.48,roughness:0.44});
+  const white=new T.MeshBasicMaterial({color:0xd9e7ef});
+  const room=new T.Group(); scene.add(room);
+  function part(w,h,d,mat,px,py,pz){
+    const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(px,py,pz);room.add(m);return m;
+  }
+  /* Portal-compatible shell and a framed exit aperture. */
+  addBox(x-8,-1,-30,x+8,0,10,matFloor,false);
+  addBox(x-8,8,-30,x+8,9,10,matMetal,false);
+  addBox(x-9,0,-30,x-8,8,10,matWhite,true);
+  addBox(x+8,0,-30,x+9,8,10,matWhite,true);
+  addBox(x-8,0,10,x+8,8,11,matWhite,true);
+  addBox(x-8,0,-31,x-2.35,8,-30,matWhite,true);
+  addBox(x+2.35,0,-31,x+8,8,-30,matWhite,true);
+  addBox(x-2.35,5.3,-31,x+2.35,8,-30,matWhite,true);
+  /* Individual architectural language for every chamber. */
+  for(let z=-27;z<=7;z+=5.5){
+    part(15.7,0.12,0.16,steel,x,7.88,z);
+    part(0.16,7.4,0.16,steel,x-7.35,3.8,z);
+    part(0.16,7.4,0.16,steel,x+7.35,3.8,z);
+  }
+  for(let z=-4;z>=-25;z-=10){
+    part(3.2,0.06,1.0,white,x,7.65,z);
+    part(3.8,0.1,1.25,panel,x,7.75,z);
+  }
+  part(15.5,0.08,0.12,glow,x,0.06,8.6);
+  part(15.5,0.08,0.12,glow,x,0.06,-28.8);
+  part(0.28,4.8,0.28,steel,x-2.55,2.4,-29.4);
+  part(0.28,4.8,0.28,steel,x+2.55,2.4,-29.4);
+  part(5.35,0.28,0.28,steel,x,5.0,-29.4);
+  part(4.0,0.08,0.12,glow,x,4.75,-29.18);
+  /* A different obstacle recipe per chamber; all solid pieces are collision-tested. */
+  const recipe=index%8;
+  if(recipe===0){
+    addBox(x-1.6,0,-8,x+1.6,3.1,-6.8,steel,false);
+    addBox(x-6,0,-15,x-2.3,1.1,-12.5,matMetal,false);
+    addBox(x+2.3,0,-20,x+6,1.1,-17.5,matMetal,false);
+    addBox(x-1.4,2.1,-24,x+1.4,2.5,-21.5,steel,false);
+  }else if(recipe===1){
+    for(let k=0;k<4;k++) addBox(x-6+(k%2)*8,0,-9-k*4,x-3+(k%2)*8,2.2+(k%2),-7.5-k*4,steel,false);
+    addBox(x-1.1,0,-25,x+1.1,4.2,-23.8,matMetal,false);
+  }else if(recipe===2){
+    addBox(x-8,0,-11,x-2.2,1.2,-9.6,matMetal,false);
+    addBox(x+2.2,0,-17,x+8,1.2,-15.6,matMetal,false);
+    addBox(x-8,0,-23,x-2.2,1.2,-21.6,matMetal,false);
+    addBox(x+2.2,0,-27,x+8,1.2,-25.6,matMetal,false);
+  }else if(recipe===3){
+    addBox(x-6,0,-12,x-4,5.2,-10.5,steel,false);
+    addBox(x+4,0,-19,x+6,5.2,-17.5,steel,false);
+    addBox(x-1.2,0,-24,x+1.2,3.4,-22.5,matMetal,false);
+  }else if(recipe===4){
+    addBox(x-7,0,-12,x-3,2.8,-10,steel,false);
+    addBox(x+3,0,-18,x+7,2.8,-16,steel,false);
+    addBox(x-2.2,0,-24,x+2.2,1.4,-22,matMetal,false);
+    addTurret(x-7.2,3.2,-20,Math.PI/2);
+    addTurret(x+7.2,3.2,-12,-Math.PI/2);
+  }else if(recipe===5){
+    addBox(x-6,0,-10,x-2,1.0,-8,matMetal,false);
+    addBox(x+2,1.8,-15,x+6,2.8,-13,steel,false);
+    addBox(x-6,3.2,-20,x-2,4.2,-18,steel,false);
+    addBox(x+2,1.0,-25,x+6,2.0,-23,matMetal,false);
+  }else if(recipe===6){
+    addBox(x-7,0,-12,x-3,4.5,-10.5,steel,false);
+    addBox(x+3,0,-18,x+7,4.5,-16.5,steel,false);
+    addBox(x-7,0,-24,x-3,4.5,-22.5,steel,false);
+    addBox(x+3,0,-27,x+7,4.5,-25.5,steel,false);
+  }else{
+    addBox(x-1.0,0,-10,x+1.0,6.0,-8.8,steel,false);
+    addBox(x-6,0,-16,x-2.5,2.0,-14,matMetal,false);
+    addBox(x+2.5,0,-22,x+6,2.0,-20,matMetal,false);
+    addBox(x-1.5,0,-27,x+1.5,1.4,-25,steel,false);
+    addTurret(x,6.3,-25.6,0);
+  }
+  /* Pulsing-looking warning beams: jumpable, lethal on contact. */
+  const beamZ=[];
+  const beamCount=1+(index%3);
+  for(let j=0;j<beamCount;j++){
+    const z=-11-j*7.2;
+    const beam=part(13.2,0.13,0.13,red,x,1.35,z);
+    part(0.62,1.1,0.62,steel,x-6.75,0.65,z);
+    part(0.62,1.1,0.62,steel,x+6.75,0.65,z);
+    beamZ.push(z);
+  }
+  /* Accent consoles and numbered chamber signage. */
+  for(let side of [-1,1]){
+    part(0.55,1.8,0.6,panel,x+side*6.7,0.9,6.4);
+    part(0.34,0.08,0.08,glow,x+side*6.7,1.65,6.05);
+    for(let k=0;k<3;k++) part(0.07,0.06,0.08,k===0?glow:white,x+side*6.7+(k-1)*0.14,0.8,6.05);
+  }
+  const lamp=new T.PointLight(accent===0xff263c?0xffaaaa:accent,0.8,32);
+  lamp.position.set(x,6.8,-14);scene.add(lamp);
+  const lev={
+    id:'story'+n,spawn:[x,0.91,8],b:[x-8.04,x+8.04,-30.04,10.04,8.04,-3.04],
+    exit:function(){return Math.abs(P[0]-x)<1.65&&Math.abs(P[2]+27.1)<1.8&&P[1]<2.5;},
+    hazard:function(){
+      for(let j=0;j<beamZ.length;j++) if(Math.abs(P[2]-beamZ[j])<0.42&&P[1]<2.0) return true;
+      return false;
+    },
+    tick:function(){}
+  };
+  EXTRA_LEVELS.push(lev); LEVELS[lev.id]=lev;
+}
+for(let i=0;i<16;i++) buildExtraChamber(i);
+
+const LEVEL_ORDER=['story1','story2','story3','story4'].concat(EXTRA_LEVELS.map(function(l){return l.id;}));
 let LV=LEVELS.story1;
 const SPAWN=LV.spawn.slice();
 function setLevel(id){ LV=LEVELS[id]||LEVELS.story1; try{ $('tGrab').hidden=!LV.cube; $('hpbar').hidden=!LV.turrets; }catch(e){} SPAWN[0]=LV.spawn[0]; SPAWN[1]=LV.spawn[1]; SPAWN[2]=LV.spawn[2]; LV.cp=LV.spawn.slice(); if(typeof applyLights==='function'&&window.__gfxReady) applyLights(); }
@@ -1693,7 +1812,7 @@ function recordRun(sec,idx){
   const p=curProfile();
   if(!p) return '';
   p.runs=(p.runs||0)+1;
-  const key=['best','best2','best3'][idx]||'best';
+  const key=idx===0?'best':'best'+(idx+1);
   const record=(p[key]==null||sec<p[key]);
   if(record) p[key]=sec;
   saveProfiles(); renderProfiles(); updateChip();
@@ -2011,12 +2130,12 @@ function resumeGame(){
 let progress=0;
 function syncMenu(){
   const idx=Math.min(progress,LEVEL_ORDER.length-1);
-  $('navPlaySub').textContent='Сюжет · Камера 0'+(idx+1);
+  $('navPlaySub').textContent='Сюжет · Камера '+String(idx+1).padStart(2,'0');
   const box=$('chamberList'); box.textContent='';
   for(let i=0;i<LEVEL_ORDER.length;i++){
     if(i>=progress||i===idx) continue;
     const b=document.createElement('button'); b.type='button'; b.className='nav b';
-    const sp=document.createElement('span'); sp.textContent='Камера 0'+(i+1);
+    const sp=document.createElement('span'); sp.textContent='Камера '+String(i+1).padStart(2,'0');
     const sm=document.createElement('small'); sm.textContent='Пройти заново';
     b.appendChild(sp); b.appendChild(sm);
     (function(id){ b.addEventListener('click',function(){ startGame(id); if(IS_TOUCH) touchEnterFullscreen(); }); })(LEVEL_ORDER[i]);
@@ -2026,10 +2145,11 @@ function syncMenu(){
 function complete(){
   const sec=Math.floor(elapsed), mm=Math.floor(sec/60), ss=sec%60;
   const idx=LEVEL_ORDER.indexOf(LV.id), story=idx>=0;
-  const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Это конец демо-версии. Следующие камеры ещё готовятся, а я пока подготовлю новые неприятности.'],['Камера 04 пройдена','Переключение','АРГО: Кнопки, лазеры и турель. Хорошая работа. Следующая камера ещё впереди.']];
-  $('doneTag').textContent=story?TITLES[idx][0]:'Тестовая камера пройдена';
-  $('doneTitle').textContent=story?TITLES[idx][1]:'Тест завершён';
-  $('doneNote').textContent=story?TITLES[idx][2]:'Режим разработчика: результат не записывается.';
+  const TITLES=[['Камера 01 пройдена','Первый шаг','АРГО: Вы справились лучше, чем предсказывала статистика. Это не комплимент. Камера 02 уже открыта.'],['Камера 02 пройдена','Перепад','АРГО: Кислота, перегородки, порталы — и вы всё ещё целы. Камера 03 уже открыта. Там есть турели.'],['Камера 03 пройдена','Нагрузка','АРГО: Куб, плита, дверь, три турели. Вы справились. Камера 04 открыта.'],['Камера 04 пройдена','Переключение','АРГО: Кнопки, лазеры и турель. Впереди ещё больше испытаний.']];
+  const title=story?(TITLES[idx]||['Камера '+String(idx+1).padStart(2,'0')+' пройдена',extraNames[idx-4]||'Испытание','АРГО: Камера пройдена. Следующая уже открыта.']):null;
+  $('doneTag').textContent=story?title[0]:'Тестовая камера пройдена';
+  $('doneTitle').textContent=story?title[1]:'Тест завершён';
+  $('doneNote').textContent=story?title[2]:'Режим разработчика: результат не записывается.';
   $('nextBtn').hidden=!(story&&idx+1<LEVEL_ORDER.length);
   if(story){ progress=Math.max(progress,idx+1); lsSet('portalEdition.progress',progress); syncMenu(); }
   $('doneStats').textContent='Время: '+mm+' мин '+ss+' с. Выстрелов порталами: '+shots+'.'+(story?recordRun(sec,idx):'');
