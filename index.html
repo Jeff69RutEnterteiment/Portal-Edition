@@ -13,6 +13,7 @@
     <div id="hint" role="status"></div>
     <div id="hurt"></div>
     <div id="hpbar" hidden><i id="hpfill"></i></div>
+    <div id="bossbar" hidden><span>АГРО · ЯДРО</span><i id="bossfill"></i></div>
     <div id="sub" role="status"></div>
     <div id="timer">00:00</div>
     <div id="hudver">Portal Edition · Альфа 0.0.7 ДЕМО</div>
@@ -25,6 +26,7 @@
       <button class="tbtn o" id="tOrange" type="button" aria-label="Оранжевый портал"></button>
       <button class="tbtn" id="tJump" type="button" aria-label="Прыжок">↑</button>
       <button class="tbtn" id="tGrab" type="button" aria-label="Взять куб" hidden>ВЗЯТЬ</button>
+      <button class="tbtn" id="tBomb" type="button" aria-label="Бросить бомбу" hidden>БОМБА</button>
       <button class="tbtn" id="tReset" type="button" aria-label="Убрать порталы">⟲</button>
       <button class="tbtn" id="tPause" type="button" aria-label="Пауза">II</button>
     </div>
@@ -43,7 +45,7 @@
         <button class="nav o" id="navSettings" type="button"><span>Настройки</span><small>Графика, экран, управление</small></button>
         <button class="nav b" id="navProfile" type="button"><span>Профиль</span><small id="navProfileSub">Гость</small></button>
       </nav>
-      <button class="nav o campaign-toggle" id="navCampaign" type="button" aria-expanded="false" aria-controls="chamberList"><span>Сюжетная кампания · 20 камер</span><small>Открыть список уровней</small></button>
+      <button class="nav o campaign-toggle" id="navCampaign" type="button" aria-expanded="false" aria-controls="chamberList"><span>Сюжетная кампания · 21 камера</span><small>Открыть список уровней</small></button>
       <nav class="mainnav campaign-list" id="chamberList" aria-label="Сюжетная кампания" hidden></nav>
       <p class="note" id="touchNote" hidden>Для игры нужны клавиатура и мышь.</p>
     </div>
